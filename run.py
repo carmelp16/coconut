@@ -239,6 +239,8 @@ def main():
 
     collator = MyCollator(tokenizer, latent_id=latent_id, label_pad_token_id=-100)
 
+    prev_scheduled_stage = None
+
     for epoch in range(configs.resume, configs.num_epochs):
 
         scheduled_stage = (
@@ -309,7 +311,7 @@ def main():
                 sampler=DistributedSampler(dataset_loss_val, shuffle=False),
             )
 
-            if configs.reset_optimizer:
+            if configs.reset_optimizer and prev_scheduled_stage != scheduled_stage:
                 del optimizer
 
                 optimizer = optim.AdamW(
@@ -527,6 +529,8 @@ def main():
             del states
             gc.collect()
             torch.cuda.empty_cache()
+
+        prev_scheduled_stage = scheduled_stage
 
 
 if __name__ == "__main__":
